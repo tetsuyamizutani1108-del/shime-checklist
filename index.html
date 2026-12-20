@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>締め作業チェックリスト v2</title>
+<title>締め作業チェックリスト v4</title>
 <meta name="claude:search" content="飲食店の閉店時の締め作業チェックリスト。日付ごとに項目をタップしてチェックし、2名の確認者名を記録する。結果をLINE送信用の文章にしてコピーできる。月間の一覧表で記入状況を確認でき、項目の追加・削除も可能。紙のチェック表のアプリ版。">
 <style>
 :root{--bg:#f6f5f1;--card:#fff;--tx:#222;--sub:#777;--ac:#c0392b;--ok:#2e8b57;--bd:#ddd;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -19,7 +19,7 @@ h1{font-size:18px;margin:4px 0 10px}
 .tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:10px}
 .row{display:flex;gap:8px;align-items:center}
-input[type=date],input[type=month],input[type=text]{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:16px}
+input[type=date],input[type=month],input[type=text]{display:block;width:100%;min-width:0;max-width:100%;min-height:44px;-webkit-appearance:none;appearance:none;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:16px}
 .bar{height:8px;background:var(--bd);border-radius:4px;overflow:hidden;margin-top:8px}
 .bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .2s}
 .items{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -59,7 +59,7 @@ th.t{background:var(--ac);color:#fff}
 <div class="bar"><i id="barf"></i></div>
 </div>
 <div class="items" id="items"></div>
-<div class="card" style="margin-top:12px"><div class="small" style="margin-bottom:6px">LINE送信用の文章</div><textarea id="rep" rows="7" readonly style="width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:15px;font-family:inherit"></textarea><div class="row" style="margin-top:8px"><button class="btn" style="flex:1" onclick="cp()">📋 コピー</button><a class="btn" id="ln" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none;background:#06c755;color:#fff;border-color:#06c755">LINEで送る</a></div><div class="small" id="msg" style="margin-top:6px"></div></div>
+<div class="card" style="margin-top:12px"><div class="small" style="margin-bottom:6px">LINE送信用の文章</div><textarea id="rep" rows="7" readonly style="width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:15px;font-family:inherit"></textarea><div class="row" style="margin-top:8px"><button class="btn" style="flex:1" onclick="cp()">📋 コピー</button><a class="btn" id="ln" target="_blank" rel="noopener" onclick="afterSend()" style="flex:1;text-align:center;text-decoration:none;background:#06c755;color:#fff;border-color:#06c755">LINEで送る</a></div><label class="small" style="display:block;margin-top:8px"><input type="checkbox" id="rs" checked> 送ったらチェックをリセット</label><div class="small" id="msg" style="margin-top:6px"></div></div>
 <div class="row" style="margin-top:12px">
 <button class="btn" onclick="allOn(true)">全部チェック</button>
 <button class="btn red" onclick="allOn(false)">この日をリセット</button>
@@ -105,7 +105,8 @@ function render(){
 }
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function rep(){var d=day(),k=$("date").value.split("-"),dt=new Date(k[0],k[1]-1,k[2]),w="日月火水木金土".charAt(dt.getDay()),ok=0,ng=[];items.forEach(function(it){if(d.c[it.id])ok++;else ng.push(it.n)});var nm=[d.n[0],d.n[1]].filter(Boolean).join("・");var t="【締め作業】"+(+k[1])+"/"+(+k[2])+"("+w+")\n確認者:"+(nm||"未入力")+"\n完了 "+ok+"/"+items.length;if(ng.length)t+="\n\n未チェック:\n・"+ng.join("\n・");else t+="\n全項目OK✅";$("rep").value=t;$("ln").href="https://line.me/R/msg/text/?"+encodeURIComponent(t);$("msg").textContent=""}
-function cp(){var t=$("rep").value;var done=function(){$("msg").textContent="コピーしました。LINEに貼り付けてください"};var fb=function(){$("rep").select();try{document.execCommand("copy");done()}catch(e){$("msg").textContent="文字を長押ししてコピーしてください"}};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,fb)}else{fb()}}
+function cp(){var t=$("rep").value;var done=function(){$("msg").textContent="コピーしました。LINEに貼り付けてください";afterSend()};var fb=function(){$("rep").select();try{document.execCommand("copy");done()}catch(e){$("msg").textContent="文字を長押ししてコピーしてください"}};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,fb)}else{fb()}}
+function afterSend(){if(!$("rs").checked)return;setTimeout(function(){var d=day();d.c={};d.n=["",""];sv(KD,data);render();$("msg").textContent="送信後にチェックをリセットしました"},800)}
 function tg(id){var d=day();d.c[id]=!d.c[id];sv(KD,data);render()}
 function allOn(v){var d=day();items.forEach(function(it){d.c[it.id]=v});if(!v)d.n=["",""];sv(KD,data);render()}
 $("date").onchange=render;
